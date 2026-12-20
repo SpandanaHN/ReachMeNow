@@ -1,0 +1,63 @@
+# ── Secrets ────────────────────────────────────────────────────────
+# Real env files never go into git. Templates (.env.example) do.
+.env
+.env.local
+.env.*.local
+
+# ── Python ─────────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# ── Node / Vite ────────────────────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Logs ───────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── OS / editor noise ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# ── Local scratch ──────────────────────────────────────────────────
+*.bak
+.tmp/
+tmp/
+
+# ── Captured API payloads / debug dumps ────────────────────────────
+.elevenlabs_last_payload.json
+*_last_payload.json
+
+# ── Claude Code workspace state ────────────────────────────────────
+# .claude/settings.local.json holds personal hook overrides; the
+# canonical settings.json (if any) should be committed deliberately.
+.claude/settings.local.json

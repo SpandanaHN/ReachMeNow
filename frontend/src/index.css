@@ -1,0 +1,683 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode (`<html class="dark">`) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Original brand palette — cream canvas + cobalt blue accent.
+     Used by the auth, onboarding, dashboard, pricing pages. The V4
+     landing page (at `/`) is dark and uses its own tokens internally,
+     so changing these does NOT affect the landing. */
+  --color-cream: #FAF7F2;
+  --color-cream-dark: #F0EBE3;
+  --color-yellow: #F5D86A;
+  --color-blue: #5B8EC4;
+  --color-pink: #E8A0BC;
+  --color-dark: #1A1714;
+  --color-gray: #7A756B;
+  --color-gray-light: #B5AFA5;
+  /* Legacy "terracotta" accent — repointed to V4 brand cobalt so any
+     `bg-terracotta` / `text-terracotta` class anywhere in the codebase
+     renders as cobalt. Same key, new value. */
+  --color-terracotta: #3D7BFF;
+  --color-terracotta-light: #5B92FF;
+  --color-card-bg: #FFFFFF;
+  --color-green-light: #D4E4D4;
+  --color-green-text: #4A7C4A;
+  --color-surface: #FFFFFF;
+
+  /* Dark theme tokens — restored. These only affect the few pages that
+     opt into dark via `bg-dark-bg` classes (ForgotPassword,
+     ResetPassword, PricingPage). The V4 landing has its own internal
+     palette and is unaffected by these. */
+  --color-dark-bg: #0A0A0A;
+  --color-dark-surface: #151515;
+  --color-dark-elevated: #1E1E1E;
+  --color-dark-border: #2A2A2A;
+  --color-dark-border-hover: #3A3A3A;
+  /* Legacy "copper" / "amber" accents — repointed to V4 brand cobalt
+     so legacy class references render in the new palette. */
+  --color-copper: #3D7BFF;
+  --color-copper-glow: rgba(91, 148, 255, 0.40);
+  --color-copper-light: #5B92FF;
+  --color-copper-dark: #1B4FE0;
+  --color-amber: #3D7BFF;
+  --color-text-primary: #F5F0EB;
+  --color-text-secondary: #9A9590;
+  --color-text-muted: #5A5550;
+  --color-green: #4CAF50;
+
+  /* Canonical type tokens — every page, nav, header, footer inherits
+     from these. Inter is the only sans-serif allowed; Playfair only
+     for editorial headlines; system mono for code/timestamps/labels. */
+  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Canonical type scale — every fontSize in the app should come from
+     this ladder. No mid-step sizes (12.5, 13.5, 14.5, etc.) anywhere. */
+  --type-2xs: 10px;
+  --type-xs:  11px;
+  --type-sm:  12px;
+  --type-base:14px;
+  --type-md:  15px;
+  --type-lg:  16px;
+  --type-xl:  18px;
+  --type-2xl: 20px;
+  --type-3xl: 24px;
+  --type-4xl: 32px;
+  --type-5xl: 40px;
+  --type-6xl: 56px;
+  --type-7xl: 72px;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-reverse: float 8s ease-in-out infinite reverse;
+  --animate-float-slow: float 7s ease-in-out infinite;
+  --animate-fade-in-up: fadeInUp 0.8s ease forwards;
+  --animate-pulse-soft: pulseSoft 3s ease-in-out infinite;
+}
+
+/* Snap theme flips. While `.theme-flipping` is on <html> for two frames,
+   every element's color/background/border transitions are nuked so the
+   palette swap reads as an instant punch rather than a smear. */
+html.theme-flipping *,
+html.theme-flipping *::before,
+html.theme-flipping *::after {
+  transition: none !important;
+}
+
+/* Tiny lift on the body the moment the theme flips, so the swap feels
+   punchy rather than passive. Runs once on toggle. */
+@keyframes themeFlash {
+  0%   { filter: brightness(1.35) saturate(1.2); }
+  100% { filter: none; }
+}
+html.theme-flipping body { animation: themeFlash 280ms ease-out; }
+
+/* ─── Dashboard palette (CSS variables, theme-switchable) ────────────
+   Light values live on :root, dark values flip in when `<html>` carries
+   data-theme="dark" (set by ThemeContext). Every dashboard page reads
+   these via `var(--db-*)` from its inline-style C palette, so the UI
+   recolours instantly when the toggle is clicked. */
+:root {
+  /* Claude-style warm paper register. Less yellow than a true cream,
+     more neutral than slate — sits at "off-white with a hint of
+     warmth" so true-white cards lift cleanly off it. Ink is a warm
+     dark gray (not pure black) so the page reads as paper, not as a
+     screen. Same family Claude.ai uses for its light surfaces. */
+  --db-canvas:     #FAF9F5;                       /* Claude page paper */
+  --db-surface:    #FFFFFF;                       /* white cards lift off the paper */
+  --db-surface-up: #F2F0EB;                       /* slightly tinted nested surfaces */
+  --db-sidebar-bg: #F0EEE6;                       /* sidebar rail — warmer cream */
+  --db-ink:        #2C2A26;                       /* warm dark gray, not black */
+  --db-ink-soft:   #4A463E;
+  --db-sub:        #6B6760;
+  --db-sub-dim:    #94908A;
+  --db-hairline:   #E8E6DC;                       /* warm slate hairline */
+  --db-hairline-hi:#D4D0C2;
+  --db-hover-bg:   rgba(0, 0, 0, 0.04);
+  --db-active-bg:  rgba(0, 0, 0, 0.06);
+  --db-accent:     #3D7BFF;
+  --db-accent-hi:  #1B4FE0;
+  --db-accent-soft:rgba(61, 123, 255, 0.10);
+  --db-sky:        #5BD4FF;
+  --db-good:       #10B981;
+  --db-good-soft:  rgba(16, 185, 129, 0.10);
+  --db-warn:       #F59E0B;
+  --db-warn-soft:  rgba(245, 158, 11, 0.10);
+  --db-danger:     #EF4444;
+  --db-danger-soft:rgba(239, 68, 68, 0.08);
+  --db-shadow:     0 1px 2px rgba(45, 35, 20, 0.04), 0 8px 24px -12px rgba(45, 35, 20, 0.08);
+}
+:root[data-theme="dark"] {
+  /* Premium black + light blue register. Lifted a notch above pure
+     black — pure black reads "consumer", a navy-tinted lifted dark
+     reads "expensive" (Linear / Vercel / Stripe sit in this band).
+     Cards step up clearly off the canvas without raising contrast
+     too hard, and slate-alpha borders feel intentional rather than
+     invisible. */
+  --db-canvas:     #070D1B;                       /* main background — lifted */
+  --db-surface:    #0F1830;                       /* card surface */
+  --db-surface-up: #18223D;                       /* elevated surface */
+  --db-sidebar-bg: #050A14;                       /* sidebar pit, still deepest */
+  --db-ink:        #F8FAFC;                       /* primary text */
+  --db-ink-soft:   #CBD5E1;
+  --db-sub:        #94A3B8;                       /* secondary text */
+  --db-sub-dim:    #64748B;                       /* muted text */
+  --db-sub-disabled: #475569;                     /* disabled */
+  --db-hairline:   rgba(148, 163, 184, 0.14);     /* slate-alpha soft border */
+  --db-hairline-hi:rgba(96, 165, 250, 0.22);      /* blue-alpha strong border */
+  --db-hover-bg:   rgba(59, 130, 246, 0.08);
+  --db-active-bg:  rgba(59, 130, 246, 0.14);
+  --db-glass-soft: rgba(255, 255, 255, 0.03);     /* faint glass fill */
+  --db-hover-surface: rgba(59, 130, 246, 0.08);
+  --db-accent:     #3B82F6;                       /* primary blue */
+  --db-accent-hi:  #60A5FA;                       /* light blue — gradient peak */
+  --db-accent-soft:rgba(59, 130, 246, 0.08);
+  --db-secondary:  #93C5FD;                       /* soft highlight */
+  --db-secondary-hi: #60A5FA;
+  --db-secondary-soft: rgba(147, 197, 253, 0.12);
+  --db-sky:        #38BDF8;                       /* cyan accent */
+  --db-good:       #22C55E;
+  --db-good-soft:  rgba(34, 197, 94, 0.12);
+  --db-warn:       #F59E0B;
+  --db-warn-soft:  rgba(245, 158, 11, 0.12);
+  --db-danger:     #EF4444;
+  --db-danger-soft:rgba(239, 68, 68, 0.10);
+  --db-shadow:     0 1px 2px rgba(0, 0, 0, 0.40), 0 18px 40px -16px rgba(0, 0, 0, 0.65);
+}
+
+/* ─── Dashboard canvas atmosphere ───────────────────────────────────
+   The dashboard's main scroll container uses .dashboard-canvas. In
+   light mode it's a flat var(--db-canvas). In dark mode it borrows
+   LandingV4's atmospheric stack — three offset radial glows (blurred
+   into a drifting "aurora") plus a fine cobalt dot-grid lattice with
+   a radial mask that fades the pattern toward the edges. The glow
+   drifts slowly with the same 44s alternate animation the landing
+   page uses, so it feels alive without distracting from data.
+
+   Layers (back to front):
+     base color → ::before (three glows, blurred + screen-blended)
+                → ::after  (dot-grid lattice with edge fade)
+                → app content (z-index 1) */
+.dashboard-canvas {
+  background-color: var(--db-canvas);
+  position: relative;
+  isolation: isolate;
+}
+[data-theme="dark"] .dashboard-canvas::before,
+[data-theme="dark"] .dashboard-canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+/* Three drifting cobalt/cyan orbs — the LandingV4 idiom, dimmed a
+   step further now that the base canvas is lifted. On a lighter base
+   the orbs read more vividly, so the absolute opacities drop to keep
+   the overall volume premium-quiet rather than nightclub. */
+[data-theme="dark"] .dashboard-canvas::before {
+  inset: -15%;
+  background:
+    radial-gradient(ellipse 40% 30% at 18% 22%, rgba(27, 79, 224, 0.16), transparent 60%),
+    radial-gradient(ellipse 35% 30% at 82% 78%, rgba(91, 212, 255, 0.10), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 50% 108%, rgba(61, 123, 255, 0.13), transparent 60%);
+  filter: blur(90px);
+  mix-blend-mode: screen;
+  animation: dashCanvasAurora 44s ease-in-out infinite alternate;
+}
+/* Fine cobalt dot lattice on a 34px grid, masked so it fades toward
+   the edges. Quieter than the landing version — the dashboard is
+   read-heavy, so we don't want texture competing with data. */
+[data-theme="dark"] .dashboard-canvas::after {
+  background-image:
+    radial-gradient(circle at center, rgba(167, 210, 255, 0.08) 1px, transparent 1.4px);
+  background-size: 34px 34px;
+  mask-image:
+    radial-gradient(ellipse 100% 78% at 50% 38%, black 0%, rgba(0, 0, 0, 0.55) 55%, transparent 92%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 100% 78% at 50% 38%, black 0%, rgba(0, 0, 0, 0.55) 55%, transparent 92%);
+  opacity: 0.5;
+}
+@keyframes dashCanvasAurora {
+  0%   { transform: translate(0, 0)       scale(1);    }
+  50%  { transform: translate(2%, -1%)    scale(1.04); }
+  100% { transform: translate(-2%, 1.5%)  scale(1.02); }
+}
+/* App content stacks above all atmosphere layers. */
+.dashboard-canvas > * {
+  position: relative;
+  z-index: 1;
+}
+/* Respect users with reduced-motion settings — drop the aurora drift. */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="dark"] .dashboard-canvas::before {
+    animation: none;
+  }
+}
+
+/* ─── Dashboard page layout tokens ──────────────────────────────────
+   Every dashboard page reads through these so width + padding stays
+   consistent regardless of the page's internal density. Two tiers:
+
+     .dashboard-page       — standard content / forms / tables (1024px)
+     .dashboard-page-wide  — 3-panel workspaces, eg FindLeads (1440px)
+
+   Outer padding is identical across both so the gutter feels uniform
+   when you click between pages. Anything that needs to bleed wider
+   should override max-width inline; everything else just composes the
+   class onto its root container. */
+.dashboard-page,
+.dashboard-page-wide {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 2rem;
+  padding-bottom: 2.5rem;
+}
+@media (min-width: 768px) {
+  .dashboard-page,
+  .dashboard-page-wide {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+  }
+}
+@media (min-width: 1280px) {
+  .dashboard-page,
+  .dashboard-page-wide {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+.dashboard-page      { max-width: 1024px; }
+.dashboard-page-wide { max-width: 1440px; }
+
+/* ─── Premium gradient + glow utilities (dark register) ──────────────
+   Spec'd colors from the ReachMeNow dark palette. Use these via
+   className for hero CTAs, ambient backgrounds, and cinematic surfaces
+   so the brand thread stays consistent.
+
+   These are scoped to the dark theme — under light theme they fall
+   back to surface so layouts still render. Pair with var(--db-ink) etc
+   for text inside them. */
+
+/* Active button gradient — primary blue → light blue, 135° diagonal.
+   This is the flagship CTA fill from the dark palette spec. */
+.rmn-gradient-brand {
+  background: linear-gradient(135deg, #3B82F6, #60A5FA);
+  color: #FFFFFF;
+}
+[data-theme="dark"] .rmn-gradient-brand-text {
+  background: linear-gradient(135deg, #3B82F6, #60A5FA);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cinematic dark surface — for hero cards / modal backdrops that want
+   the cinematic "lifted off the canvas" feel. */
+[data-theme="dark"] .rmn-surface-cinematic {
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.90), rgba(10, 14, 26, 0.95));
+  border: 1px solid var(--db-hairline);
+}
+
+/* Ambient blue glow for the page canvas. Tuned to match the lifted
+   dashboard base; the orbs are dimmer than the spec'd version so the
+   utility composes premium-quiet anywhere it lands. */
+[data-theme="dark"] .rmn-ambient-glow {
+  background:
+    radial-gradient(circle at top right,   rgba(59, 130, 246, 0.18), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.10), transparent 30%),
+    #070D1B;
+}
+
+/* Glass card — soft fill with strong border, sits over the ambient glow. */
+[data-theme="dark"] .rmn-glass {
+  background: var(--db-glass-soft);
+  border: 1px solid var(--db-hairline-hi);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ─── Global typography enforcement ──────────────────────────────────
+   Inter is the universal sans-serif. Playfair Display is reserved for
+   .font-serif / data-serif="true" opt-ins only (hero headlines, brand
+   moments). System mono is for [data-mono] / .font-mono opt-ins. */
+html, body {
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+/* Inherit by default so nothing accidentally falls back to a generic
+   serif/sans when a child clears font-family. */
+button, input, textarea, select, optgroup {
+  font-family: inherit;
+}
+/* Opt-in serif (used by SerifSpan, hero headlines, page titles) */
+.font-serif, [data-serif="true"] {
+  font-family: var(--font-family-serif);
+}
+/* Opt-in mono (timestamps, labels, code) */
+.font-mono, [data-mono="true"] {
+  font-family: var(--font-family-mono);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes bgFloat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(30px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(212, 117, 54, 0.3), 0 0 60px rgba(212, 117, 54, 0.1); }
+  50% { box-shadow: 0 0 30px rgba(212, 117, 54, 0.5), 0 0 80px rgba(212, 117, 54, 0.15); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-scroll {
+  animation: scroll 20s linear infinite;
+}
+
+/* ── Find Leads: search + result reveal animations ── */
+@keyframes scanLine {
+  0%   { transform: translateY(-10%); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(110%); opacity: 0; }
+}
+.fl-scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,107,53,0.85), transparent);
+  filter: blur(0.5px);
+  animation: scanLine 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmerSlide {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.fl-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.10) 40%,
+    rgba(255,107,53,0.10) 50%,
+    rgba(255,255,255,0.10) 60%,
+    rgba(255,255,255,0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.8s ease-in-out infinite;
+}
+
+@keyframes flCardReveal {
+  0%   { opacity: 0; transform: translateY(14px) scale(0.98); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fl-card-reveal {
+  opacity: 0;
+  animation: flCardReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes flBoardOpen {
+  0%   { opacity: 0; transform: translateY(8px); clip-path: inset(0 0 100% 0); }
+  100% { opacity: 1; transform: translateY(0);   clip-path: inset(0 0 0 0); }
+}
+.fl-board-open {
+  animation: flBoardOpen 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes flBlink {
+  0%, 60%, 100% { opacity: 0.25; }
+  30%           { opacity: 1; }
+}
+.fl-blink-dot { animation: flBlink 1.4s ease-in-out infinite; }
+
+@keyframes flRadar {
+  0%   { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.fl-radar-ring {
+  animation: flRadar 2.2s ease-out infinite;
+}
+
+/* ── Find Leads workspace utilities (theme-aware) ── */
+.fl-glass {
+  background: var(--db-surface);
+  border: 1px solid var(--db-hairline);
+}
+.fl-glass-strong {
+  background: var(--db-surface);
+  border: 1px solid var(--db-hairline-hi);
+}
+
+.fl-glow-cta {
+  /* No glow; clean primary CTA */
+}
+
+.fl-card {
+  position: relative;
+  background: var(--db-surface);
+  border: 1px solid var(--db-hairline);
+  border-radius: 14px;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.fl-card:hover {
+  border-color: rgba(61,123,255,0.35);
+  box-shadow: 0 4px 14px -8px rgba(15,23,42,0.10);
+}
+.fl-card.is-selected {
+  border-color: var(--db-accent);
+  box-shadow: 0 0 0 3px rgba(61,123,255,0.18);
+}
+
+/* ── FindLeads page: dark-theme overrides for hardcoded Tailwind colors ── */
+[data-theme="dark"] [data-page="find-leads"] {
+  color: var(--db-ink);
+}
+[data-theme="dark"] [data-page="find-leads"] .bg-white,
+[data-theme="dark"] [data-page="find-leads"] .bg-\[\#FFFFFF\] {
+  background-color: var(--db-surface) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .bg-\[\#FAFAF9\],
+[data-theme="dark"] [data-page="find-leads"] .bg-\[\#F5F5F4\],
+[data-theme="dark"] [data-page="find-leads"] .bg-\[\#EBEBEA\] {
+  background-color: var(--db-surface-up) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .hover\:bg-\[\#FAFAF9\]:hover,
+[data-theme="dark"] [data-page="find-leads"] .hover\:bg-\[\#EBEBEA\]:hover {
+  background-color: var(--db-surface-up) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .bg-\[\#EFF6FF\] {
+  background-color: rgba(61,123,255,0.12) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .text-\[\#171717\],
+[data-theme="dark"] [data-page="find-leads"] .text-\[\#0B0B0B\] {
+  color: var(--db-ink) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .text-\[\#6B7280\] {
+  color: var(--db-sub) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .text-\[\#9CA3AF\] {
+  color: var(--db-sub-dim) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .hover\:text-\[\#0B0B0B\]:hover {
+  color: var(--db-ink) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .text-\[\#1B4FE0\],
+[data-theme="dark"] [data-page="find-leads"] .hover\:text-\[\#1B4FE0\]:hover {
+  color: var(--db-accent) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .border-\[\#E7E5E4\],
+[data-theme="dark"] [data-page="find-leads"] .border-\[\#D6D3D1\] {
+  border-color: var(--db-hairline) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .placeholder\:text-\[\#9CA3AF\]::placeholder {
+  color: var(--db-sub-dim) !important;
+}
+/* Inline-styled spacers/headers using hex literals via attribute selectors are
+   not addressable in CSS, so the JSX root + key inline styles are switched to
+   CSS vars directly. */
+[data-theme="dark"] [data-page="find-leads"] .bg-red-50 {
+  background-color: rgba(220,38,38,0.10) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .border-red-200 {
+  border-color: rgba(220,38,38,0.30) !important;
+}
+[data-theme="dark"] [data-page="find-leads"] .text-red-600 {
+  color: #F87171 !important;
+}
+
+@keyframes flDrawerSlideIn {
+  0%   { opacity: 0; transform: translateX(24px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.fl-drawer { animation: flDrawerSlideIn 0.35s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+@keyframes flScoreDraw {
+  from { stroke-dashoffset: var(--ring-circumference); }
+  to   { stroke-dashoffset: var(--ring-offset); }
+}
+.fl-score-ring { animation: flScoreDraw 1.1s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+/* Footer link with soft orange glow on hover (subtle) */
+.footer-link {
+  transition: color 0.2s ease, text-shadow 0.25s ease;
+}
+.footer-link:hover {
+  text-shadow: 0 0 6px rgba(255, 106, 0, 0.35), 0 0 14px rgba(255, 106, 0, 0.15);
+}
+
+/* ── Glassmorphism: app cards (dashboard / leads / edit / auth / onboarding) ── */
+.glass-block {
+  background: linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.012) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 16px;
+  box-shadow:
+    0 16px 40px -22px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ── Glassmorphism: inputs / textareas ── */
+.glass-input {
+  background: rgba(255, 255, 255, 0.025) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.glass-input:focus {
+  border-color: rgba(255, 107, 53, 0.55) !important;
+  outline: none;
+}
+
+/* CTA: wide perimeter bloom (idle breathes; hover holds it constant) */
+@keyframes ctaBloom {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 0 32px 3px rgba(255, 107, 53, 0.60),
+      0 0 80px 18px rgba(255, 107, 53, 0.38),
+      0 0 180px 45px rgba(255, 107, 53, 0.22),
+      0 0 300px 85px rgba(255, 140, 70, 0.13);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 0 38px 5px rgba(255, 107, 53, 0.70),
+      0 0 100px 24px rgba(255, 107, 53, 0.48),
+      0 0 210px 55px rgba(255, 107, 53, 0.28),
+      0 0 340px 100px rgba(255, 140, 70, 0.17);
+  }
+}
+
+.cta-glow {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  animation: ctaBloom 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-glow { animation: none; }
+}
+
+/* Glass card style applied only in dark mode */
+.dark .glass-card {
+  background: rgba(0, 0, 0, 0.50);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(1.8px);
+  -webkit-backdrop-filter: blur(1.8px);
+  border: none;
+}
+
+body {
+  margin: 0;
+  /* Single sans-serif across the entire app — Inter. The earlier
+     html/body rule sets the same family; this is the explicit body
+     declaration. Never set font-family on body elsewhere. */
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Disable native image drag/ghost across the site (Chrome/Safari/Firefox) */
+img,
+picture,
+source,
+svg image {
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
